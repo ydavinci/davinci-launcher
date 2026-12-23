@@ -14,13 +14,31 @@ const Tracker = require('./tracker');
 const steam = require('./steam');
 const gameInfo = require('./info');
 const Desktop = require('./desktop');
+const formerly = require('./formerly');
 const { folderSize, parseArgs, isInside, exists, cleanName } = require('./util');
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'dlimg', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+  { scheme: 'slopimg', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
 ]);
 
-app.setAppUserModelId('com.davinci.launcher.claude'); // same id as the installed shortcut, needed for notifications
+app.setAppUserModelId('com.slop.launcher'); // same id as the installed shortcut, needed for notifications
+
+let tookOver;
+try {
+  tookOver = formerly.takeOver(app.getPath('userData'));
+} catch (e) {
+  tookOver = e;
+}
+if (tookOver === 'running' || tookOver instanceof Error) {
+  // Starting anyway would begin with an empty library, so stop here instead.
+  dialog.showErrorBox(
+    'Your library could not be moved yet',
+    tookOver === 'running'
+      ? 'Slop Launcher is the new name of Davinci Launcher. Quit Davinci Launcher from its icon next to the clock, then start Slop Launcher again.'
+      : `Slop Launcher takes over the library from Davinci Launcher. Nothing was lost. Restart your PC and try again.\n\n${tookOver.message}`
+  );
+  app.exit(1);
+}
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const DEFAULTS = {
@@ -76,11 +94,11 @@ function publicGame(g) {
     playtime: totalPlaytime(g),
     lastByAnyone: Math.max(g.lastPlayed || 0, g.steam?.anyLast || 0) || null,
     lastPlayed: Math.max(g.lastPlayed || 0, g.steam?.last || 0) || null,
-    motionUrl: g.motion ? `dlimg://motion/${encodeURIComponent(g.motion)}` : null,
-    heroMotionUrl: g.heroMotion ? `dlimg://motion/${encodeURIComponent(g.heroMotion)}` : null,
-    coverUrl: g.cover ? `dlimg://covers/${encodeURIComponent(g.cover)}` : null,
-    heroUrl: g.hero ? `dlimg://heroes/${encodeURIComponent(g.hero)}` : null,
-    iconUrl: g.icon ? `dlimg://icons/${encodeURIComponent(g.icon)}` : null,
+    motionUrl: g.motion ? `slopimg://motion/${encodeURIComponent(g.motion)}` : null,
+    heroMotionUrl: g.heroMotion ? `slopimg://motion/${encodeURIComponent(g.heroMotion)}` : null,
+    coverUrl: g.cover ? `slopimg://covers/${encodeURIComponent(g.cover)}` : null,
+    heroUrl: g.hero ? `slopimg://heroes/${encodeURIComponent(g.hero)}` : null,
+    iconUrl: g.icon ? `slopimg://icons/${encodeURIComponent(g.icon)}` : null,
   };
 }
 
@@ -730,7 +748,7 @@ const api = {
         `This folder will be moved to the Recycle Bin:\n${g.folder}\n\n` +
         `${g.size ? `Size: ${(g.size / 1024 ** 3).toFixed(1)} GB. ` : ''}` +
         'If it is too large for the Recycle Bin, Windows may delete it permanently.\n\n' +
-        'Your save backups made by Davinci are kept.',
+        'Your save backups made by Slop are kept.',
       buttons: ['Move to Recycle Bin', 'Cancel'],
       defaultId: 1,
       cancelId: 1,
@@ -764,7 +782,7 @@ const api = {
       g.motion = file;
       store.save();
       notify();
-      return `dlimg://motion/${encodeURIComponent(file)}`;
+      return `slopimg://motion/${encodeURIComponent(file)}`;
     }
     const ok = await applyRemoteCover(g, { source: option.source, urls, heroUrls });
     if (!ok) throw new Error('Could not download that image');
@@ -834,7 +852,7 @@ const api = {
     }
     if (!covers.MOTION_EXT.test(file) || !(await exists(file))) throw new Error('Use a GIF, WebP, MP4 or WebM file');
     await setMotion(g, 'motion', file);
-    return `dlimg://motion/${encodeURIComponent(g.motion)}`;
+    return `slopimg://motion/${encodeURIComponent(g.motion)}`;
   },
 
   async clearMotion(id) {
@@ -1004,7 +1022,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 600,
     backgroundColor: '#0d0d10',
-    title: 'Davinci Launcher',
+    title: 'Slop Launcher',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: 'rgba(0, 0, 0, 0)', symbolColor: '#ffffff', height: 40 },
@@ -1026,7 +1044,7 @@ function createWindow() {
     if (!store.data.settings.trayHintShown) {
       store.data.settings.trayHintShown = true;
       store.save();
-      new Notification({ title: 'Davinci is still running', body: 'Find it next to the clock. You can turn this off in Settings.' }).show();
+      new Notification({ title: 'Slop is still running', body: 'Find it next to the clock. You can turn this off in Settings.' }).show();
     }
   });
   win.on('query-session-end', () => (app.isQuitting = true)); // Windows is shutting down
@@ -1065,7 +1083,7 @@ app.whenReady().then(async () => {
   for (const p of Object.values(paths)) fs.mkdirSync(p, { recursive: true });
   store = new Store(path.join(root, 'library.json'), DEFAULTS);
 
-  protocol.handle('dlimg', async (req) => {
+  protocol.handle('slopimg', async (req) => {
     const u = new URL(req.url);
     const base = { covers: paths.covers, heroes: paths.heroes, icons: paths.icons, motion: paths.motion }[u.hostname];
     const file = path.basename(decodeURIComponent(u.pathname));
@@ -1095,6 +1113,10 @@ app.whenReady().then(async () => {
   createWindow();
   desktop.createTray();
   desktop.setHotkey(store.data.settings.hotkey);
+  if (tookOver === 'moved' && app.isPackaged) {
+    app.setLoginItemSettings({ openAtLogin: false, name: formerly.OLD_ID });
+    desktop.setAutostart(store.data.settings.autostart);
+  }
   rescan();
 });
 

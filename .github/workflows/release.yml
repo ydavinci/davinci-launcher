@@ -29,4 +29,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" installer/* --verify-tag --title "Davinci Launcher ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" installer/* --verify-tag --title "Slop Launcher ${GITHUB_REF_NAME#v}" --generate-notes

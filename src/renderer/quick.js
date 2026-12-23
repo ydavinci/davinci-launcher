@@ -65,11 +65,11 @@ function select(i) {
 async function run(details) {
   const g = hits[at];
   if (!g) return;
-  if (details || state.running[g.id]) return window.dl.call('showMain', g.id);
+  if (details || state.running[g.id]) return window.slop.call('showMain', g.id);
   say(`Starting ${g.name}`);
   try {
-    await window.dl.call('launch', g.id);
-    window.dl.call('hideQuick');
+    await window.slop.call('launch', g.id);
+    window.slop.call('hideQuick');
   } catch (e) {
     say(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true);
   }
@@ -80,7 +80,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') select(at + 1);
   else if (e.key === 'ArrowUp') select(at - 1);
   else if (e.key === 'Enter') run(e.ctrlKey);
-  else if (e.key === 'Escape') window.dl.call('hideQuick');
+  else if (e.key === 'Escape') window.slop.call('hideQuick');
   else if (e.key !== 'Tab') return;
   e.preventDefault();
 });
@@ -95,11 +95,11 @@ $('#list').addEventListener('click', (e) => {
   run(e.ctrlKey);
 });
 
-window.dl.onState((s) => {
+window.slop.onState((s) => {
   state = s;
   draw(true);
 });
-window.dl.onQuick((on) => {
+window.slop.onQuick((on) => {
   $('#panel').classList.remove('in');
   if (!on) return;
   $('#q').value = '';
@@ -108,7 +108,7 @@ window.dl.onQuick((on) => {
   void $('#panel').offsetWidth;
   $('#panel').classList.add('in');
 });
-window.dl.call('getState').then((s) => {
+window.slop.call('getState').then((s) => {
   state = s;
   draw();
 });

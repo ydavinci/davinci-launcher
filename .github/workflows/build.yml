@@ -54,13 +54,13 @@ jobs:
       - name: Checksum
         shell: bash
         working-directory: dist
-        run: sha256sum Davinci-Launcher-Setup-*.exe | tee SHA256SUMS.txt
+        run: sha256sum Slop-Launcher-Setup-*.exe | tee SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
         with:
           name: installer
           path: |
-            dist/Davinci-Launcher-Setup-*.exe
+            dist/Slop-Launcher-Setup-*.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

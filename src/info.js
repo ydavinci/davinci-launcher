@@ -29,7 +29,7 @@ function previewClip(movies) {
 /** @returns the info object, or null when Steam has no store page for the app */
 async function fetchInfo(appid) {
   const res = await fetch(`https://store.steampowered.com/api/appdetails?appids=${Number(appid)}&l=english&cc=US`, {
-    headers: { 'User-Agent': 'DavinciLauncher/1.0' },
+    headers: { 'User-Agent': 'SlopLauncher/1.0' },
     signal: AbortSignal.timeout(15000),
   });
   if (res.status === 429 || res.status === 403) throw new RateLimited();

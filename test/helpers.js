@@ -4,7 +4,7 @@ const path = require('path');
 
 /** A temporary folder that is removed when the test ends. */
 function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'davinci-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'slop-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

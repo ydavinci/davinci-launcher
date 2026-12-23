@@ -17,7 +17,7 @@ class Desktop {
     const img = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
     img.addRepresentation({ scaleFactor: 2, buffer: nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray@2x.png')).toPNG() });
     this.tray = new Tray(img);
-    this.tray.setToolTip('Davinci Launcher');
+    this.tray.setToolTip('Slop Launcher');
     this.tray.on('click', () => this.hooks.open());
     this.tray.on('right-click', () => this.tray.popUpContextMenu(this.menu()));
   }
@@ -25,7 +25,7 @@ class Desktop {
   menu() {
     const recent = this.hooks.recent();
     return Menu.buildFromTemplate([
-      { label: 'Open Davinci', click: () => this.hooks.open() },
+      { label: 'Open Slop', click: () => this.hooks.open() },
       { label: 'Quick launch', accelerator: this.hotkey || undefined, registerAccelerator: false, click: () => this.showQuick() },
       { type: 'separator' },
       ...recent.map((g) => ({ label: g.name.replace(/&/g, '&&'), click: () => this.hooks.launch(g.id) })),
@@ -61,7 +61,7 @@ class Desktop {
       fullscreenable: false,
       skipTaskbar: true,
       alwaysOnTop: true,
-      title: 'Davinci quick launch',
+      title: 'Slop quick launch',
       webPreferences: { preload: PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

@@ -2,29 +2,31 @@
 
 <img src="docs/icon.png" width="112" alt="">
 
-# Davinci Launcher
+# Slop Launcher
 
 **One home for all your PC games, with or without a store.**
 
-[![Build](https://github.com/ydavinci/davinci-launcher/actions/workflows/build.yml/badge.svg)](https://github.com/ydavinci/davinci-launcher/actions/workflows/build.yml)
+[![Build](https://github.com/ydavinci/slop-launcher/actions/workflows/build.yml/badge.svg)](https://github.com/ydavinci/slop-launcher/actions/workflows/build.yml)
 
-[Download](https://github.com/ydavinci/davinci-launcher/releases/latest) · [Features](#features) · [How it works](#how-it-works) · [Development](#development)
+[Download](https://github.com/ydavinci/slop-launcher/releases/latest) · [Features](#features) · [How it works](#how-it-works) · [Development](#development)
 
 <img src="docs/home.jpg" alt="The library: a large banner of the last played game above a grid of covers">
 
 </div>
 
-Davinci Launcher is a Windows app for games that have no launcher of their own: DRM-free installs, GOG offline installers, indie builds, emulators. Pick the folder they are in and they appear with covers, play time, size and save backups. Games installed in Steam join them by themselves.
+Slop Launcher is a Windows app for games that have no launcher of their own: DRM-free installs, GOG offline installers, indie builds, emulators. Pick the folder they are in and they appear with covers, play time, size and save backups. Games installed in Steam join them by themselves.
 
 Everything is stored on your PC. There is no account.
 
 ## Install
 
-1. Download `Davinci-Launcher-Setup-<version>.exe` from the [latest release](https://github.com/ydavinci/davinci-launcher/releases/latest).
+1. Download `Slop-Launcher-Setup-<version>.exe` from the [latest release](https://github.com/ydavinci/slop-launcher/releases/latest).
 2. Run it. The installer is not signed, so Windows may warn about an unknown publisher: choose **More info**, then **Run anyway**.
 3. Press **+** next to **Folders** and pick the folder that contains your games. Steam games need no folder.
 
 To update, quit the launcher from its tray icon and run the newer installer. Your library stays, and it also stays if you uninstall.
+
+Slop Launcher was called Davinci Launcher up to version 1.1.1. Installing over it replaces the old app and takes your library, play time, covers, save backups and settings along.
 
 ## Features
 
@@ -100,15 +102,15 @@ What games take up on each drive, and which large ones nobody has played for six
 
 **What goes online.** Looking up covers and details sends the game's name or Steam number to the Steam store, and to SteamGridDB if you added a key. Clips stream from Steam. Both can be turned off in Settings. Steam's own files are only read, never changed.
 
-**Where data lives.** `%APPDATA%\Davinci Launcher (Claude)` holds `library.json`, covers, icons and save backups. Your SteamGridDB key is in `library.json` too, so leave it out when you share that file.
+**Where data lives.** `%APPDATA%\Slop Launcher` holds `library.json`, covers, icons and save backups. Your SteamGridDB key is in `library.json` too, so leave it out when you share that file.
 
 ## Development
 
 You need Windows and [Node.js](https://nodejs.org) 22 or newer.
 
 ```powershell
-git clone https://github.com/ydavinci/davinci-launcher.git
-cd davinci-launcher
+git clone https://github.com/ydavinci/slop-launcher.git
+cd slop-launcher
 npm ci
 npm start
 ```

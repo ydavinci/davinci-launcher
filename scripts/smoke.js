@@ -11,7 +11,7 @@ const path = require('path');
 
 const { build } = require('../package.json');
 const exe = path.join(__dirname, '..', 'dist', 'win-unpacked', `${build.productName}.exe`);
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'davinci-smoke-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'slop-smoke-'));
 const data = path.join(tmp, 'data');
 const games = path.join(tmp, 'games');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

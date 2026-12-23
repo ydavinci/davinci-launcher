@@ -1,9 +1,9 @@
 {
-  "name": "davinci-launcher-claude",
-  "productName": "Davinci Launcher (Claude)",
-  "version": "1.1.1",
+  "name": "slop-launcher",
+  "productName": "Slop Launcher",
+  "version": "1.2.0",
   "private": true,
-  "description": "A local game launcher for games without a store",
+  "description": "A launcher for all your PC games, with or without a store",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -17,10 +17,10 @@
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0"
   },
-  "author": "Davinci",
+  "author": "ydavinci",
   "build": {
-    "appId": "com.davinci.launcher.claude",
-    "productName": "Davinci Launcher (Claude)",
+    "appId": "com.slop.launcher",
+    "productName": "Slop Launcher",
     "files": [
       "src/**/*",
       "package.json"
@@ -48,9 +48,11 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Davinci Launcher (Claude)",
-      "artifactName": "Davinci-Launcher-Setup-${version}.${ext}",
-      "deleteAppDataOnUninstall": false
+      "shortcutName": "Slop Launcher",
+      "artifactName": "Slop-Launcher-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "guid": "a1374075-4dc6-5350-ac81-37f3aeebb9ef",
+      "include": "build/installer.nsh"
     }
   },
   "engines": {

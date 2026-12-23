@@ -12,7 +12,7 @@ const fsp = require('fs').promises;
 const path = require('path');
 const { nameSimilarity } = require('./util');
 
-const UA = 'DavinciLauncher/1.0';
+const UA = 'SlopLauncher/1.0';
 const MOTION_EXT = /\.(gif|webp|mp4|webm)$/i;
 const IMG_EXT = /\.(jpe?g|png|webp|bmp|gif)$/i;
 const LOCAL_NAMES = ['cover', 'folder', 'poster', 'boxart', 'box', 'front', 'grid', 'capsule', 'banner', 'header'];

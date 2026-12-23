@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const Store = require('../src/store');
 const saves = require('../src/saves');
+const { takeOver, OLD_FOLDER } = require('../src/formerly');
 const { tempDir, put } = require('./helpers');
 
 const DEFAULTS = { settings: { a: 1, b: 2 }, games: {} };
@@ -43,4 +44,22 @@ test('backup names cannot point outside the backup folder', async (t) => {
   const outside = put(path.join(dir, 'keep', 'file.txt'), 'x');
   await assert.rejects(saves.remove(path.join(dir, 'backups'), 'g1', '..\\..\\keep'));
   assert.ok(fs.existsSync(outside));
+});
+
+test('the library from Davinci Launcher is taken over once', (t) => {
+  const dir = tempDir(t);
+  const old = path.join(dir, OLD_FOLDER);
+  const now = path.join(dir, 'Slop Launcher');
+  assert.equal(takeOver(now), 'none'); // a new user
+  put(path.join(old, 'library.json'), '{"games":{"x":{}}}');
+  put(path.join(old, 'save-backups', 'x', 'slot.sav'), 'save');
+  put(path.join(now, 'lockfile'));
+  assert.equal(takeOver(now), 'moved');
+  assert.equal(fs.readFileSync(path.join(now, 'library.json'), 'utf8'), '{"games":{"x":{}}}');
+  assert.equal(fs.readFileSync(path.join(now, 'save-backups', 'x', 'slot.sav'), 'utf8'), 'save');
+  assert.ok(!fs.existsSync(old));
+  // Never over a library that is already in use.
+  put(path.join(old, 'library.json'), '{"games":{}}');
+  assert.equal(takeOver(now), 'none');
+  assert.ok(fs.existsSync(path.join(old, 'library.json')));
 });

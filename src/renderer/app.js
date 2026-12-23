@@ -8,7 +8,7 @@ const cssUrl = (u) => esc(`url('${String(u).replace(/['"()\\]/g, encodeURICompon
 
 async function call(name, ...args) {
   try {
-    return await window.dl.call(name, ...args);
+    return await window.slop.call(name, ...args);
   } catch (e) {
     const msg = String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
     toast(msg, 'error');
@@ -255,8 +255,8 @@ function renderSidebar() {
   morph(
     $('#sidebar'),
     `<div class="brand" data-key="brand">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7.5a8.5 8.5 0 0 1 0 17H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.2 8.2v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>
-      <span>Davinci</span></div>
+      <svg viewBox="0 -1.6 24 24" aria-hidden="true"><path d="M5 19.2h8.6a3.9 3.9 0 0 0 0-7.8h-3.2a3.9 3.9 0 0 1 0-7.8h3" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.4.7v5.8l5.2-2.9z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>Slop</span></div>
     <nav data-key="nav"><i class="nav-lens" data-key="lens"></i>${nav}${pages}
     <div class="nav-label" data-key="col-label"><span>Collections</span>
       <button class="mini show" data-act="new-collection" title="New collection" aria-label="New collection">${I.plus}</button></div>
@@ -1026,7 +1026,7 @@ function coverPicker(id) {
     e.preventDefault();
     dz.classList.remove('over');
     const f = e.dataTransfer.files[0];
-    if (f && (await call('uploadCover', id, window.dl.pathForFile(f)).then((r) => finishUpload(id, r)))) m.close();
+    if (f && (await call('uploadCover', id, window.slop.pathForFile(f)).then((r) => finishUpload(id, r)))) m.close();
   });
   search();
 }
@@ -1172,7 +1172,7 @@ document.addEventListener('drop', async (e) => {
   if (!f || !S.selected) return;
   try {
     const id = S.selected;
-    await finishUpload(id, await call('uploadCover', id, window.dl.pathForFile(f)));
+    await finishUpload(id, await call('uploadCover', id, window.slop.pathForFile(f)));
     toast('Cover updated');
   } catch {
     /* toast shown */
@@ -1395,12 +1395,12 @@ function applyState(s) {
   if (g && g.savePath !== prevSave) loadDetailData(g.id, { saves: !g.savePath });
 }
 
-window.dl.onState(applyState);
-window.dl.onOpen((id) => {
+window.slop.onState(applyState);
+window.slop.onOpen((id) => {
   $('#modal-root').replaceChildren();
   openDetail(id);
 });
-window.dl.onToast((t) => {
+window.slop.onToast((t) => {
   toast(t.message, t.kind);
   if (S.selected && /Backed up/.test(t.message)) loadDetailData(S.selected, { saves: false });
 });

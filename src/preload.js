@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-contextBridge.exposeInMainWorld('dl', {
+contextBridge.exposeInMainWorld('slop', {
   call: (name, ...args) => ipcRenderer.invoke('api', name, ...args),
   onState: (cb) => ipcRenderer.on('state', (_e, s) => cb(s)),
   onOpen: (cb) => ipcRenderer.on('open', (_e, id) => cb(id)),
