@@ -125,7 +125,7 @@ function statsHtml() {
   const since = S.history.length ? Math.min(...S.history.map((x) => x.s)) : null;
   const year = new Date().getFullYear();
   const review = reviewSlides(year);
-  const wall = playedIn(year).filter((g) => g.coverUrl).slice(0, 5);
+  const wall = playedIn(year).filter((g) => g.coverUrl).slice(0, 10);
 
   return `<header class="page-head" data-key="head"><h1>Stats</h1></header>
   <div class="insights" data-key="stats">
@@ -458,7 +458,7 @@ function collectionsModal(id) {
     for (const box of list.querySelectorAll('[data-col]')) box.checked = (byId(id)?.collections || []).includes(box.dataset.col);
   };
   $('#cl-add', m.el).onclick = () => add().catch(() => {});
-  input.onkeydown = (e) => e.key === 'Enter' && add().catch(() => {});
+  onEnter(input, () => add().catch(() => {}));
   if (!S.collections.length) input.focus();
 }
 

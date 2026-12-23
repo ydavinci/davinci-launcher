@@ -13,20 +13,12 @@
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Taken from the current artwork by ambient.js; registered so it can fade. */
-@property --tint {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #d5d5da;
-}
-@property --wash {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #1c1c21;
-}
-
 :root {
   color-scheme: dark;
+  /* Taken from the current artwork by ambient.js. Not animated: every element
+     inherits them, so a fade would restyle the whole page on every frame. */
+  --tint: #d5d5da;
+  --wash: #1c1c21;
   --ink: #0d0d10;
   --text: rgb(255 255 255 / 0.95);
   --text-2: rgb(255 255 255 / 0.72);
@@ -44,7 +36,6 @@
     1.0199, 1.0194, 1.0177, 1.0154, 1.013, 1.0105, 1.0082, 1.0062, 1.0045, 1.0031, 1.0021, 1
   );
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  transition: --tint 0.9s ease-out, --wash 0.9s ease-out;
 }
 
 * {
@@ -228,6 +219,11 @@ input {
 }
 .page::-webkit-scrollbar {
   width: 0;
+}
+/* Behind a game's page the library stays laid out, so going back shows it at once. */
+#library[hidden] {
+  display: block !important;
+  visibility: hidden;
 }
 /* Overlay scroll indicator, so artwork can run to the window edge. */
 .thumb {
@@ -1088,7 +1084,6 @@ input::placeholder {
 }
 .detail-body {
   position: relative;
-  max-width: 1440px;
   padding: calc(clamp(420px, 70vh, 700px) - 300px) var(--gutter) 130px calc(var(--side) + var(--gutter));
 }
 .detail-body.plain {
@@ -1164,13 +1159,26 @@ input::placeholder {
 }
 .groups {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template:
+    'info manage' auto
+    'launch manage' 1fr / minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 34px 30px;
   margin-top: 46px;
   align-items: start;
 }
+.s-info {
+  grid-area: info;
+}
+.s-launch {
+  grid-area: launch;
+}
+.s-manage {
+  grid-area: manage;
+}
 .stack {
   display: grid;
+  /* Without this, one long path makes the column wider than its place. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 34px;
 }
 .group h2 {
@@ -1660,10 +1668,24 @@ a.link {
   animation-delay: 0.16s;
 }
 
+/* Going back is quick: no overshoot, and the page is out of the way early. */
+:root[data-nav='out']::view-transition-group(root),
+:root[data-nav='out']::view-transition-old(root),
+:root[data-nav='out']::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+:root[data-nav='out']::view-transition-group(cover) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+:root[data-nav='out']::view-transition-image-pair(cover) {
+  filter: none;
+}
+
 /* ------------------------------------------------------------ narrower */
 @media (max-width: 1120px) {
   .groups {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'info' 'launch' 'manage' / minmax(0, 1fr);
   }
   .detail-cover {
     width: 176px;
@@ -1847,7 +1869,7 @@ a.link {
 .insights {
   display: grid;
   gap: 40px;
-  max-width: 1240px;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0 var(--gutter) 130px calc(var(--side) + var(--gutter));
 }
 .group-head {
@@ -2425,4 +2447,31 @@ a.link {
   font-size: 12.5px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- large windows */
+@media (min-width: 1500px) {
+  .insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 30px;
+    align-items: start;
+  }
+  .insights > * {
+    grid-column: 1 / -1;
+  }
+  .insights > .group {
+    grid-column: auto;
+  }
+  /* Only one list to show: it gets the whole width. */
+  .insights > .group:not(.group ~ .group):not(:has(~ .group)) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1700px) {
+  .groups {
+    grid-template: 'info launch manage' / minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .detail-cover {
+    width: 248px;
+  }
 }

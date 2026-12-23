@@ -470,7 +470,7 @@ function renderDetail() {
   }
   const d = S.detail && S.detail.id === g.id ? S.detail : (S.detail = { id: g.id });
   const exeOptions = [...new Set([g.exe, ...(g.exeCandidates || [])].filter(Boolean))];
-  const relExe = (p) => (!g.manual && p.toLowerCase().startsWith(g.folder.toLowerCase() + '\\') ? p.slice(g.folder.length + 1) : p);
+  const relExe = (p) => (g.manual ? p.split('\\').pop() : p.toLowerCase().startsWith(g.folder.toLowerCase() + '\\') ? p.slice(g.folder.length + 1) : p);
   // An uploaded clip or GIF replaces the still background.
   const isClip = /\.(mp4|webm)$/i.test(g.heroMotionUrl || '');
   const clip = isClip ? g.heroMotionUrl : null;
@@ -504,9 +504,11 @@ function renderDetail() {
       </header>
 
       <div class="groups">
-        <div class="stack">
+        <div class="stack s-info">
           ${aboutHtml(g)}
           <section class="group" data-key="saves"><h2>Saves</h2>${savesHtml(g, d)}</section>
+        </div>
+        <div class="stack s-launch">
           <section class="group" data-key="launch"><h2>Launch</h2>
             <div class="cells">
               ${
@@ -526,7 +528,7 @@ function renderDetail() {
             </div>
           </section>
         </div>
-        <div class="stack">
+        <div class="stack s-manage">
         ${organizeHtml(g)}
         <section class="group" data-key="manage"><h2>Manage</h2>
             <div class="cells">
@@ -873,6 +875,13 @@ function modal(html, { wide = false, onClose } = {}) {
   return { el: ov, close };
 }
 
+/** Not as `onkeydown = (e) => e.key === 'Enter' && …`: returning false there blocks every other key. */
+function onEnter(input, run) {
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') run();
+  });
+}
+
 function promptModal(title, value, okLabel = 'Save') {
   return new Promise((resolve) => {
     let done = false;
@@ -891,7 +900,7 @@ function promptModal(title, value, okLabel = 'Save') {
       m.close();
     };
     $('#prompt-ok', m.el).onclick = ok;
-    input.onkeydown = (e) => e.key === 'Enter' && ok();
+    onEnter(input, ok);
   });
 }
 
@@ -1000,7 +1009,7 @@ function coverPicker(id) {
     }
   });
   $('#cv-go', m.el).onclick = search;
-  $('#cv-q', m.el).onkeydown = (e) => e.key === 'Enter' && search();
+  onEnter($('#cv-q', m.el), search);
   $('#cv-up', m.el).onclick = async () => {
     if (await call('uploadCover', id).then((r) => finishUpload(id, r))) m.close();
   };

@@ -11,6 +11,7 @@ const Ambient = (() => {
   const H = 45;
   const NEUTRAL = { L: 0.86, C: 0.0, h: 0 };
   let current = null;
+  const ready = new Map(); // url -> { canvas, tint }, so known artwork shows at once
 
   function toOklab(r, g, b) {
     const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -56,9 +57,12 @@ const Ambient = (() => {
     s.setProperty('--wash', `oklch(0.24 ${Math.min(C, 0.05).toFixed(3)} ${h.toFixed(1)})`);
   }
 
-  function show(canvas) {
+  /** @param fade not during a page change, which fades the whole window already */
+  function show(canvas, fade) {
     const root = document.getElementById('ambient');
-    const old = [...root.children];
+    canvas.getAnimations().forEach((a) => a.cancel());
+    if (!fade) return root.replaceChildren(canvas);
+    const old = [...root.children].filter((n) => n !== canvas);
     root.appendChild(canvas);
     const done = () => old.forEach((o) => o.remove());
     canvas
@@ -74,6 +78,12 @@ const Ambient = (() => {
       document.getElementById('ambient').replaceChildren();
       return;
     }
+    const known = ready.get(url);
+    if (known) {
+      setTint(known.tint);
+      show(known.canvas, !activeTransition);
+      return;
+    }
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -86,15 +96,19 @@ const Ambient = (() => {
       const dw = img.width * k;
       const dh = img.height * k;
       ctx.drawImage(img, (W - dw) / 2, (H - dh) / 3, dw, dh);
+      let tint = NEUTRAL;
       try {
-        setTint(tintOf(ctx.getImageData(0, 0, W, H).data));
+        tint = tintOf(ctx.getImageData(0, 0, W, H).data);
       } catch {
-        setTint(NEUTRAL);
+        /* pixels not readable */
       }
+      setTint(tint);
       ctx.filter = 'blur(7px) saturate(1.5)';
       ctx.drawImage(c, -8, -8, W + 16, H + 16);
       ctx.filter = 'none';
-      show(c);
+      ready.set(url, { canvas: c, tint });
+      if (ready.size > 60) ready.delete(ready.keys().next().value);
+      show(c, true);
     };
     img.onerror = () => current === url && setTint(NEUTRAL);
     img.src = url;

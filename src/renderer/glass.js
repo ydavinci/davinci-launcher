@@ -129,9 +129,17 @@ const Glass = (() => {
     if (!key) return;
     bound.delete(node);
     const c = cache.get(key);
-    if (c && --c.users <= 0) {
+    if (c) c.users--;
+  }
+
+  /** Unused maps are kept for a while: the same controls come back with every page change. */
+  function trim() {
+    if (cache.size <= 48) return;
+    for (const [key, c] of cache) {
+      if (c.users > 0) continue;
       c.node.remove();
       cache.delete(key);
+      if (cache.size <= 32) return;
     }
   }
 
@@ -154,6 +162,7 @@ const Glass = (() => {
       c = { id, node: build(id, w, h, r, RECIPES[kind]), users: 0 };
       host().appendChild(c.node);
       cache.set(key, c);
+      trim();
     }
     c.users++;
     release(node);
