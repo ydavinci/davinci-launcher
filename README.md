@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.png" width="112" alt="">
+<img src="docs/slop-icon.png" width="112" alt="">
 
 # Slop Launcher
 
@@ -10,7 +10,7 @@
 
 [Download](https://github.com/ydavinci/slop-launcher/releases/latest) · [Features](#features) · [How it works](#how-it-works) · [Development](#development)
 
-<img src="docs/home.jpg" alt="The library: a large banner of the last played game above a grid of covers">
+<img src="docs/slop-home.jpg" alt="The library: a large banner of the last played game above a grid of covers">
 
 </div>
 
@@ -26,13 +26,11 @@ Everything is stored on your PC. There is no account.
 
 To update, quit the launcher from its tray icon and run the newer installer. Your library stays, and it also stays if you uninstall.
 
-Slop Launcher was called Davinci Launcher up to version 1.1.1. Installing over it replaces the old app and takes your library, play time, covers, save backups and settings along.
-
 ## Features
 
 ### Every game has its page
 
-<img src="docs/game.jpg" alt="A game's page with play time, screenshots and collections">
+<img src="docs/slop-game.jpg" alt="A game's page with play time, screenshots and collections">
 
 - **Play**, with your own start arguments or a different program if the launcher picked the wrong one
 - **Play time**, sessions, last played and the real size on disk
@@ -49,23 +47,23 @@ Slop Launcher was called Davinci Launcher up to version 1.1.1. Installing over i
 
 ### See where your time went
 
-<img src="docs/stats.jpg" alt="Play time per day over a month">
+<img src="docs/slop-stats.jpg" alt="Play time per day over a month">
 
 Play time per week, month and year, your most played games, and a look back at the year:
 
-<img src="docs/review.jpg" alt="The year in review, opening with the covers of all games played">
+<img src="docs/slop-review.jpg" alt="The year in review, opening with the covers of all games played">
 
 Day by day history starts when you install the launcher, because Steam only knows totals.
 
 ### Make room
 
-<img src="docs/storage.jpg" alt="Storage per drive, with large games not played lately">
+<img src="docs/slop-storage.jpg" alt="Storage per drive, with large games not played lately">
 
 What games take up on each drive, and which large ones nobody has played for six months.
 
 ### Start a game from anywhere
 
-<img src="docs/quick.png" width="560" alt="The quick launch search with recently played games">
+<img src="docs/slop-quick.png" width="560" alt="The quick launch search with recently played games">
 
 `Ctrl + Shift + Space` opens a small search over whatever you are doing. The launcher waits next to the clock, and can start with Windows.
 
