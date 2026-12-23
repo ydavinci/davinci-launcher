@@ -70,6 +70,7 @@ What games take up on each drive, and which large ones nobody has played for six
 ### And more
 
 - **Collections** for your own groups, and progress: want to play, in progress, finished. Filter by progress and genre
+- **Your own look**: search for another cover or background under any name, or upload one
 - **Moving covers**: rest the pointer on a game to see a short silent clip, or use your own GIF, WebP, MP4 or WebM
 - **Liquid glass** that bends what is behind it, coloured by the game you are looking at. It follows Windows' animation setting and can be turned off
 
@@ -96,9 +97,9 @@ What games take up on each drive, and which large ones nobody has played for six
 4. [SteamGridDB](https://www.steamgriddb.com), if you add your free API key in Settings
 5. A generated tile with the program's icon
 
-**Change cover** lets you search and pick another one at any time.
+**Change cover** lets you search and pick another one at any time. **Change background** does the same for the wide image behind a game's page: it finds Steam's artwork and screenshots, and SteamGridDB's backgrounds if you added a key. A background you chose stays when you change the cover.
 
-**What goes online.** Looking up covers and details sends the game's name or Steam number to the Steam store, and to SteamGridDB if you added a key. Clips stream from Steam. Both can be turned off in Settings. Steam's own files are only read, never changed.
+**What goes online.** Looking up covers, backgrounds and details sends the game's name or Steam number to the Steam store, and to SteamGridDB if you added a key. Clips stream from Steam. Both can be turned off in Settings. Steam's own files are only read, never changed.
 
 **Where data lives.** `%APPDATA%\Slop Launcher` holds `library.json`, covers, icons and save backups. Your SteamGridDB key is in `library.json` too, so leave it out when you share that file.
 

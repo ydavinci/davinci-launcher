@@ -85,7 +85,6 @@ const I = {
   stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9.5" width="17" height="11" rx="2.5"/><path d="M6 6.5h12M8.5 3.5h7"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.5 4.3 4.3 8.7-9.3"/></svg>',
-  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
@@ -103,6 +102,7 @@ const I = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-5-5-9 8.5"/></svg>',
+  wide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="12" rx="2"/><path d="m2.8 14.5 5-4.5 4 3.5 3-2.5 6.4 5M8.5 20h7"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>',
   disk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 14.5h17"/><circle cx="16.5" cy="17" r=".5" fill="currentColor"/></svg>',
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3.5h11l3.5 3.5v11.5a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 3.5v5h7v-5M7.5 20.5v-6h9v6"/></svg>',
@@ -535,8 +535,7 @@ function renderDetail() {
               ${g.info ? manage('store', I.ext, 'Open store page') : ''}
               ${manage('rename', I.pen, 'Rename')}
               ${manage('cover', I.image, 'Change cover')}
-              ${manage('hero', I.upload, 'Upload background')}
-              ${g.heroMotionUrl ? manage('hero-still', I.film, 'Remove moving background') : ''}
+              ${manage('hero', I.wide, 'Change background')}
               ${manage('info', I.info, g.info ? 'Refresh game info' : 'Look up game info')}
               ${manage('size', I.disk, 'Measure size again')}
               ${manage('hide', I.eyeOff, g.hidden ? 'Show in library' : 'Hide from library')}
@@ -824,7 +823,8 @@ document.addEventListener('contextmenu', (e) => {
       { icon: g.favorite ? I.starFill : I.star, label: g.favorite ? 'Remove from favorites' : 'Add to favorites', run: () => call('updateGame', g.id, { favorite: !g.favorite }) },
       { icon: I.stack, label: 'Collections', run: () => collectionsModal(g.id) },
       { icon: I.check, label: g.status === 'done' ? 'Mark as not finished' : 'Mark as finished', run: () => call('updateGame', g.id, { status: g.status === 'done' ? null : 'done' }) },
-      { icon: I.image, label: 'Change cover', run: () => coverPicker(g.id) },
+      { icon: I.image, label: 'Change cover', run: () => artPicker(g.id, 'cover') },
+      { icon: I.wide, label: 'Change background', run: () => artPicker(g.id, 'hero') },
       !g.missing && { icon: I.folder, label: 'Open game folder', run: () => call('openFolder', g.id) },
       null,
       { icon: I.eyeOff, label: g.hidden ? 'Show in library' : 'Hide from library', run: () => call('updateGame', g.id, { hidden: !g.hidden }) },
@@ -934,24 +934,49 @@ async function finishUpload(id, result) {
   return !!result;
 }
 
-function coverPicker(id) {
+/** What differs between choosing a cover and choosing a background. */
+const PICKERS = {
+  cover: {
+    title: 'Cover for',
+    drop: 'Drop an image here, or upload your own. Portrait images around 600×900 look best. GIF, MP4 and WebM files become a moving cover.',
+    remove: 'Remove cover',
+    done: 'Cover updated',
+    more: 'styles',
+    has: (g) => g.coverUrl,
+    moving: (g) => g.motionUrl,
+    api: { search: 'searchCovers', set: 'setCoverOption', upload: 'uploadCover', freeze: 'clearMotion', clear: 'clearCover' },
+  },
+  hero: {
+    title: 'Background for',
+    drop: 'Drop an image here, or upload your own. Wide images from 1920 pixels look best. GIF, MP4 and WebM files become a moving background.',
+    remove: 'Remove background',
+    done: 'Background updated',
+    more: 'artwork',
+    has: (g) => g.heroUrl || g.heroMotionUrl,
+    moving: (g) => g.heroMotionUrl,
+    api: { search: 'searchHeroes', set: 'setHeroOption', upload: 'uploadHero', freeze: 'clearHeroMotion', clear: 'clearHero' },
+  },
+};
+
+function artPicker(id, kind) {
   const g = byId(id);
+  const p = PICKERS[kind];
   const m = modal(
-    `<div class="modal-head"><h3>Cover for ${esc(g.name)}</h3><button class="mini show" data-close aria-label="Close">${I.x}</button></div>
+    `<div class="modal-head"><h3 class="clip">${p.title} ${esc(g.name)}</h3><button class="mini show" data-close aria-label="Close">${I.x}</button></div>
      <div class="modal-body">
        <div class="row"><div class="field-search">${I.search}<input class="field" id="cv-q" value="${esc(g.name)}"></div>
          <button class="chip big solid" id="cv-go">Search</button></div>
        <div class="dropzone" id="cv-drop">${I.upload.replace('<svg', '<svg width="22" height="22"')}
-         <div class="grow">Drop an image here, or upload your own. Portrait images around 600×900 look best. GIF, MP4 and WebM files become a moving cover.</div>
+         <div class="grow">${p.drop}</div>
          <button class="chip" id="cv-up">Upload image</button>
-         ${g.motionUrl ? '<button class="chip" id="cv-still">Stop moving</button>' : ''}
-         ${g.coverUrl ? '<button class="chip" id="cv-clear">Remove cover</button>' : ''}
+         ${p.moving(g) ? '<button class="chip" id="cv-still">Stop moving</button>' : ''}
+         ${p.has(g) ? `<button class="chip" id="cv-clear">${p.remove}</button>` : ''}
        </div>
        <div id="cv-results"></div>
      </div>
      <div class="modal-foot" style="justify-content:space-between">
        <span style="font-size:12px;color:var(--text-3)">Results from the Steam store${
-         S.settings.steamGridDbKey ? ' and SteamGridDB' : ' · add a SteamGridDB key in Settings for more styles and non‑Steam games'
+         S.settings.steamGridDbKey ? ' and SteamGridDB' : ` · add a SteamGridDB key in Settings for more ${p.more} and non‑Steam games`
        }.</span>
        <button class="chip big" data-close>Close</button></div>`,
     { wide: true }
@@ -964,7 +989,7 @@ function coverPicker(id) {
     results.innerHTML = `<div class="cell quiet"><span class="spinner"></span>Searching…</div>`;
     let r;
     try {
-      r = await call('searchCovers', q);
+      r = await call(p.api.search, q);
     } catch {
       results.innerHTML = '';
       return;
@@ -973,14 +998,14 @@ function coverPicker(id) {
     results.innerHTML =
       (r.errors.length ? `<div class="hint" style="margin-top:12px">${esc(r.errors.join(' · '))}</div>` : '') +
       (options.length
-        ? `<div class="picker-grid">${options
+        ? `<div class="picker-grid picks-${kind}">${options
             .map(
               (o, i) => `<button class="pick" data-pick="${i}"><div class="cover">${
                 /\.webm(\?|$)/.test(o.thumb)
                   ? `<video src="${esc(o.thumb)}" muted loop autoplay playsinline></video>`
                   : `<img src="${esc(o.thumb)}" ${o.fallbackThumb ? `data-fallback="${esc(o.fallbackThumb)}"` : ''} alt="" loading="lazy">`
               }</div>
-              <div class="pick-t" title="${esc(o.title)}">${esc(o.title)}</div><div class="pick-s">${o.source === 'steam' ? 'Steam' : 'SteamGridDB'}${o.motion ? ', moving' : ''}</div></button>`
+              <div class="pick-t" title="${esc(o.title)}">${esc(o.title)}</div><div class="pick-s">${o.source === 'steam' ? 'Steam' : 'SteamGridDB'}${o.motion ? ', moving' : ''}${o.screenshot ? ', screenshot' : ''}</div></button>`
             )
             .join('')}</div>`
         : `<div class="hint" style="margin-top:16px">No results. Try a shorter or different name, or upload an image.</div>`);
@@ -1000,9 +1025,9 @@ function coverPicker(id) {
     if (!b) return;
     b.classList.add('busy');
     try {
-      const url = await call('setCoverOption', id, options[Number(b.dataset.pick)]);
+      const url = await call(p.api.set, id, options[Number(b.dataset.pick)]);
       if (typeof url === 'string') await makeStill(id, url);
-      toast('Cover updated');
+      toast(p.done);
       m.close();
     } catch {
       b.classList.remove('busy');
@@ -1011,18 +1036,18 @@ function coverPicker(id) {
   $('#cv-go', m.el).onclick = search;
   onEnter($('#cv-q', m.el), search);
   $('#cv-up', m.el).onclick = async () => {
-    if (await call('uploadCover', id).then((r) => finishUpload(id, r))) m.close();
+    if (await call(p.api.upload, id).then((r) => finishUpload(id, r))) m.close();
   };
   const freeze = $('#cv-still', m.el);
   if (freeze)
     freeze.onclick = async () => {
-      await call('clearMotion', id);
+      await call(p.api.freeze, id);
       m.close();
     };
   const clear = $('#cv-clear', m.el);
   if (clear)
     clear.onclick = async () => {
-      await call('clearCover', id);
+      await call(p.api.clear, id);
       m.close();
     };
   const dz = $('#cv-drop', m.el);
@@ -1035,7 +1060,7 @@ function coverPicker(id) {
     e.preventDefault();
     dz.classList.remove('over');
     const f = e.dataTransfer.files[0];
-    if (f && (await call('uploadCover', id, window.slop.pathForFile(f)).then((r) => finishUpload(id, r)))) m.close();
+    if (f && (await call(p.api.upload, id, window.slop.pathForFile(f)).then((r) => finishUpload(id, r)))) m.close();
   });
   search();
 }
@@ -1084,7 +1109,7 @@ function settingsModal() {
          <div class="s">Get missing covers, descriptions, genres and screenshots from the Steam store. No account needed. Only the game's name or Steam number is sent.</div></div>
          <input type="checkbox" class="switch" id="st-fetch" ${s.autoFetchCovers ? 'checked' : ''}></div>
        <div class="setting"><div class="grow"><div class="t">SteamGridDB API key (optional)</div>
-         <div class="s">Adds thousands of community covers, including games that aren't on Steam. Get a free key at <a class="link" id="st-sgdb">steamgriddb.com → Preferences → API</a>.</div>
+         <div class="s">Adds thousands of community covers and backgrounds, including games that aren't on Steam. Get a free key at <a class="link" id="st-sgdb">steamgriddb.com → Preferences → API</a>.</div>
          <div class="row" style="margin-top:10px"><input class="field" id="st-key" type="password" placeholder="Paste key" value="${esc(s.steamGridDbKey)}"></div></div></div>
        <div class="setting"><div class="grow"><div class="t">Back up saves after playing</div>
          <div class="s">After each session longer than 30 seconds, copy the game's save folder (when one is set). Keeps the newest automatic backups; manual backups are never removed.</div>
@@ -1236,13 +1261,12 @@ const ACTIONS = {
     call('refreshInfo', S.selected);
     toast('Looking up game info');
   },
-  'hero-still': () => call('clearHeroMotion', S.selected),
   uninstall: () => call('uninstallSteam', S.selected),
   fav: () => call('updateGame', S.selected, { favorite: !byId(S.selected).favorite }),
   hide: () => call('updateGame', S.selected, { hidden: !byId(S.selected).hidden }),
   'open-folder': () => call('openFolder', S.selected),
-  cover: () => coverPicker(S.selected),
-  hero: () => call('uploadHero', S.selected),
+  cover: () => artPicker(S.selected, 'cover'),
+  hero: () => artPicker(S.selected, 'hero'),
   size: () => {
     call('refreshSize', S.selected);
     toast('Measuring folder size');

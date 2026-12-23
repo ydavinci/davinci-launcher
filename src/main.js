@@ -168,6 +168,7 @@ function newGame({ id, name, folder, exe, library, manual = false }) {
     cover: null,
     coverSource: null,
     hero: null,
+    heroSet: false, // chosen by the user, so a new cover leaves it alone
     icon: null,
     savePath: null,
     autoCoverTried: false,
@@ -235,13 +236,16 @@ async function setCoverFromFile(g, file, source) {
   g.coverSource = source;
 }
 
+/** Moving backgrounds only ever come from the user. */
+const ownHero = (g) => g.heroSet || !!g.heroMotion;
+
 async function applyRemoteCover(g, option) {
   const file = await covers.download(option.urls || [], paths.covers, g.id);
   if (!file) return false;
   await removeImage(paths.covers, g.cover);
   g.cover = file;
   g.coverSource = option.source;
-  if (option.heroUrls && option.heroUrls.length) {
+  if (option.heroUrls && option.heroUrls.length && !ownHero(g)) {
     const hero = await covers.download(option.heroUrls, paths.heroes, g.id);
     if (hero) {
       await removeImage(paths.heroes, g.hero);
@@ -274,7 +278,7 @@ function queueArtwork(id) {
         if (!done && g.steam && steamRoot) {
           const kept = await covers.fromSteamCache(steamRoot, g.steam.appid);
           if (kept.cover) await setCoverFromFile(g, kept.cover, 'steam');
-          if (kept.hero && !g.hero) {
+          if (kept.hero && !g.hero && !ownHero(g)) {
             const name = `${g.id}-${Date.now()}.jpg`;
             await fsp.copyFile(kept.hero, path.join(paths.heroes, name));
             g.hero = name;
@@ -814,28 +818,65 @@ const api = {
     return true;
   },
 
-  async uploadHero(id) {
+  /* backgrounds */
+  searchHeroes: (query) => covers.searchHeroes(String(query || '').trim(), store.data.settings.steamGridDbKey),
+
+  async setHeroOption(id, option) {
     const g = game(id);
-    const r = await dialog.showOpenDialog(win, {
-      title: `Background for ${g.name}`,
-      properties: ['openFile'],
-      filters: [{ name: 'Images and clips', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'webm'] }],
-    });
-    if (r.canceled || !r.filePaths[0]) return false;
-    const ext = path.extname(r.filePaths[0]).toLowerCase();
-    if (['.gif', '.mp4', '.webm'].includes(ext)) {
-      await setMotion(g, 'heroMotion', r.filePaths[0]);
+    const urls = (option.urls || []).filter(covers.allowedUrl);
+    if (!urls.length) throw new Error('Invalid image');
+    const file = await covers.download(urls, option.motion ? paths.motion : paths.heroes, option.motion ? `${g.id}-heroMotion` : g.id);
+    if (!file) throw new Error('Could not download that image');
+    await removeImage(paths.motion, g.heroMotion);
+    g.heroMotion = option.motion ? file : null;
+    if (!option.motion) {
+      await removeImage(paths.heroes, g.hero);
+      g.hero = file;
+    }
+    g.heroSet = true;
+    store.save();
+    notify();
+    return true;
+  },
+
+  async uploadHero(id, file) {
+    const g = game(id);
+    if (!file) {
+      const r = await dialog.showOpenDialog(win, {
+        title: `Background for ${g.name}`,
+        properties: ['openFile'],
+        filters: [{ name: 'Images and clips', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif', 'mp4', 'webm'] }],
+      });
+      if (r.canceled || !r.filePaths[0]) return false;
+      file = r.filePaths[0];
+    }
+    const moving = /\.(gif|mp4|webm)$/i.test(file);
+    if (!(moving || covers.IMG_EXT.test(file)) || !(await exists(file))) throw new Error('Not an image file');
+    g.heroSet = true;
+    if (moving) {
+      await setMotion(g, 'heroMotion', file);
       return true;
     }
+    const name = `${g.id}-${Date.now()}${path.extname(file).toLowerCase()}`;
+    await fsp.copyFile(file, path.join(paths.heroes, name));
     await removeImage(paths.motion, g.heroMotion);
     g.heroMotion = null;
-    const name = `${g.id}-${Date.now()}${ext}`;
-    await fsp.copyFile(r.filePaths[0], path.join(paths.heroes, name));
     await removeImage(paths.heroes, g.hero);
     g.hero = name;
     store.save();
     notify();
     return true;
+  },
+
+  async clearHero(id) {
+    const g = game(id);
+    await removeImage(paths.motion, g.heroMotion);
+    await removeImage(paths.heroes, g.hero);
+    g.heroMotion = null;
+    g.hero = null;
+    g.heroSet = true; // removed on purpose, so the next cover does not bring one back
+    store.save();
+    notify();
   },
 
   /** Animated cover: a GIF, WebP or short clip that plays on hover. */
@@ -888,13 +929,13 @@ const api = {
   async clearCover(id) {
     const g = game(id);
     await removeImage(paths.motion, g.motion);
-    await removeImage(paths.motion, g.heroMotion);
     g.motion = null;
-    g.heroMotion = null;
     await removeImage(paths.covers, g.cover);
-    await removeImage(paths.heroes, g.hero);
     g.cover = null;
-    g.hero = null;
+    if (!ownHero(g)) {
+      await removeImage(paths.heroes, g.hero);
+      g.hero = null;
+    }
     g.coverSource = null;
     g.autoCoverTried = true; // the user cleared it on purpose – don't re-fetch
     store.save();

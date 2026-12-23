@@ -49,6 +49,8 @@ async function getJson(url, headers = {}) {
   return res.json();
 }
 
+const ASSETS = 'https://shared.steamstatic.com/store_item_assets/';
+
 function steamUrls(appid) {
   return {
     urls: [
@@ -68,19 +70,21 @@ function steamUrls(appid) {
  * Newer store pages keep their art under hashed paths that cannot be guessed.
  * Steam's public item lookup knows them. @returns Map appid -> { urls, heroUrls }
  */
-async function steamAssets(appids) {
+async function steamAssets(appids, screenshots = false) {
   const out = new Map();
   if (!appids.length) return out;
-  const input = { ids: appids.map((appid) => ({ appid })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+  const input = { ids: appids.map((appid) => ({ appid })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true, include_screenshots: screenshots } };
   const data = await getJson(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`);
   for (const it of data.response?.store_items || []) {
     const a = it.assets;
     if (!it.appid || !a?.asset_url_format) continue;
-    const url = (f) => f && `https://shared.steamstatic.com/store_item_assets/${a.asset_url_format.replace('${FILENAME}', f)}`;
+    const url = (f) => f && `${ASSETS}${a.asset_url_format.replace('${FILENAME}', f)}`;
     out.set(it.appid, {
       small: url(a.library_capsule),
+      smallHero: url(a.library_hero),
       urls: [a.library_capsule_2x, a.library_capsule].map(url).filter(Boolean),
       heroUrls: [a.library_hero_2x, a.library_hero].map(url).filter(Boolean),
+      screenshots: (it.screenshots?.all_ages_screenshots || []).map((s) => s.filename).filter(Boolean),
     });
   }
   return out;
@@ -102,11 +106,15 @@ async function fromSteamCache(root, appid) {
   return { cover: pick(/^library_(600x900|capsule)\.jpg$/i), hero: pick(/^library_hero\.jpg$/i) };
 }
 
-async function steamSearch(query) {
+async function steamItems(query) {
   const data = await getJson(
     `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`
   );
-  const items = (data.items || []).filter((it) => it.type === 'app' || !it.type);
+  return (data.items || []).filter((it) => it.type === 'app' || !it.type);
+}
+
+async function steamSearch(query) {
+  const items = await steamItems(query);
   const art = await steamAssets(items.map((it) => it.id)).catch(() => new Map());
   return items
     .map((it) => ({
@@ -119,7 +127,30 @@ async function steamSearch(query) {
     }));
 }
 
-async function sgdbSearch(query, key, maxGames = 2, types = 'static') {
+/** Wide artwork of every match, then screenshots of the game whose name fits best. */
+async function steamHeroSearch(query) {
+  const items = (await steamItems(query)).slice(0, 10);
+  const art = await steamAssets(items.map((it) => it.id), true);
+  const out = [];
+  for (const it of items) {
+    const a = art.get(it.id);
+    if (a?.heroUrls.length) out.push({ source: 'steam', title: it.name, thumb: a.smallHero || a.heroUrls[0], urls: a.heroUrls });
+  }
+  const best = items
+    .map((it) => ({ it, shots: art.get(it.id)?.screenshots || [], sim: nameSimilarity(it.name, query) }))
+    .filter((x) => x.shots.length)
+    .sort((a, b) => b.sim - a.sim)[0];
+  for (const f of best ? best.shots.slice(0, 12) : []) {
+    const size = (s) => ASSETS + f.replace(/\.jpg(?=\?|$)/, `.${s}.jpg`);
+    out.push({ source: 'steam', title: best.it.name, screenshot: true, thumb: size('600x338'), urls: [size('1920x1080'), ASSETS + f] });
+  }
+  return out;
+}
+
+const SGDB_COVERS = 'grids';
+const SGDB_HEROES = 'heroes';
+
+async function sgdbSearch(query, key, maxGames = 2, types = 'static', kind = SGDB_COVERS) {
   if (!key) return [];
   const auth = { Authorization: `Bearer ${key}` };
   const found = await getJson(
@@ -131,7 +162,7 @@ async function sgdbSearch(query, key, maxGames = 2, types = 'static') {
   for (const g of games) {
     try {
       const grids = await getJson(
-        `https://www.steamgriddb.com/api/v2/grids/game/${g.id}?dimensions=600x900,342x482,660x930&types=${types}`,
+        `https://www.steamgriddb.com/api/v2/${kind}/game/${g.id}?${kind === SGDB_COVERS ? 'dimensions=600x900,342x482,660x930&' : ''}types=${types}`,
         auth
       );
       for (const gr of (grids.data || []).slice(0, 16)) {
@@ -155,6 +186,22 @@ async function search(query, key) {
   ]);
   results.sort((a, b) => (a.source === b.source ? 0 : a.source === 'steam' ? -1 : 1));
   return { results, errors };
+}
+
+/** Everything the background picker shows for a search term. */
+async function searchHeroes(query, key) {
+  const errors = [];
+  const failed = (from) => (e) => {
+    errors.push(`${from}: ${e.message}`);
+    return [];
+  };
+  const [steam, still, moving] = await Promise.all([
+    steamHeroSearch(query).catch(failed('Steam')),
+    sgdbSearch(query, key, 2, 'static', SGDB_HEROES).catch(failed('SteamGridDB')),
+    sgdbSearch(query, key, 1, 'animated', SGDB_HEROES).catch(() => []),
+  ]);
+  const shots = steam.filter((o) => o.screenshot);
+  return { results: [...steam.filter((o) => !o.screenshot), ...still, ...moving, ...shots], errors };
 }
 
 /** Artwork for a game whose Steam id is known, no guessing by name. */
@@ -199,4 +246,4 @@ async function download(urls, destDir, baseName) {
   return null;
 }
 
-module.exports = { findLocalImage, search, forApp, fromSteamCache, autoMatch, download, allowedUrl, IMG_EXT, MOTION_EXT };
+module.exports = { findLocalImage, search, searchHeroes, forApp, fromSteamCache, autoMatch, download, allowedUrl, IMG_EXT, MOTION_EXT };

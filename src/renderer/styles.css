@@ -1546,6 +1546,12 @@ body:has(.overlay) #dock {
   gap: 20px 16px;
   padding: 20px 0 8px;
 }
+.picker-grid.picks-hero {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.picker-grid.picks-hero .cover {
+  aspect-ratio: 2;
+}
 .pick {
   min-width: 0;
   text-align: left;
