@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+.env*
+.impeccable/hook.cache.json
+.claude/settings.local.json

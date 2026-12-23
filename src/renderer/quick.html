@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' dlimg: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'" />
+    <title>Davinci quick launch</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="quick.css" />
+  </head>
+  <body>
+    <div class="q-panel" id="panel">
+      <label class="q-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+        <input id="q" placeholder="Play a game" aria-label="Search games" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="list" />
+      </label>
+      <div class="q-list" id="list" role="listbox"></div>
+      <div class="q-foot" id="foot"></div>
+    </div>
+    <script src="quick.js"></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "name": "davinci-launcher-claude",
+  "productName": "Davinci Launcher (Claude)",
+  "version": "1.1.1",
+  "private": true,
+  "description": "A local game launcher for games without a store",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --win nsis --publish never",
+    "smoke": "node scripts/smoke.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Davinci",
+  "build": {
+    "appId": "com.davinci.launcher.claude",
+    "productName": "Davinci Launcher (Claude)",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "en-US",
+      "de"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Davinci Launcher (Claude)",
+      "artifactName": "Davinci-Launcher-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

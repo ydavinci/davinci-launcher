@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' dlimg: https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src dlimg: https://*.steamstatic.com https://*.steamgriddb.com; connect-src 'none'"
+    />
+    <title>Davinci Launcher</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+    <main class="main">
+      <div class="page" id="library"></div>
+      <div class="page" id="detail" hidden></div>
+    </main>
+
+    <div class="scroll-edge" id="scroll-edge" aria-hidden="true"></div>
+    <div class="drag-strip"></div>
+    <aside class="sidebar" id="sidebar" data-glass="thick"></aside>
+    <div class="toolbar" id="toolbar"></div>
+    <div class="thumb" id="thumb" aria-hidden="true"></div>
+
+    <div class="floor">
+      <div class="toasts" id="toasts" role="status"></div>
+      <div id="dock"></div>
+    </div>
+    <div id="modal-root"></div>
+
+    <script src="glass.js"></script>
+    <script src="motion.js"></script>
+    <script src="ambient.js"></script>
+    <script src="preview.js"></script>
+    <script src="insights.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
